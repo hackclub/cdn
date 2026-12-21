@@ -23,6 +23,7 @@ class ApplicationController < ActionController::Base
   include Pundit::Authorization
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+  rescue_from ActiveRecord::RecordNotFound, with: :not_found
 
   private
 
@@ -44,7 +45,7 @@ class ApplicationController < ActionController::Base
     respond_to do |format|
       format.html do
         if request.path == root_path
-          render "errors/internal_server_error", status: :internal_server_error, locals: { error_id: event_id, error_message: exception.message }
+          render_error_page(500, error_id: event_id)
         else
           flash[:alert] = "Something went wrong: #{exception.message} (Error ID: #{event_id})"
           redirect_back fallback_location: root_path
@@ -52,5 +53,18 @@ class ApplicationController < ActionController::Base
       end
       format.json { render json: { error: exception.message, error_id: event_id }, status: :internal_server_error }
     end
+  end
+
+  def not_found
+    respond_to do |format|
+      format.html { render_error_page(404) }
+      format.json { render json: { error: "Not found" }, status: :not_found }
+    end
+  end
+
+  def render_error_page(status, error_id: nil)
+    @status = status
+    @error_id = error_id
+    render "error_pages/show", status: status
   end
 end

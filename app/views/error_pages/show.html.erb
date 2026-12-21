@@ -1,0 +1,5 @@
+<% content_for :title, "#{@status} - #{MetadataHelper::SITE_NAME}" %>
+<% content_for :head do %>
+  <meta name="robots" content="noindex">
+<% end %>
+<%= render Components::ErrorPage.new(status: @status, error_id: @error_id) %>

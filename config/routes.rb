@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  match "/:status", to: "error_pages#show", via: :all, constraints: { status: /[45]\d\d/ }, format: false
+
   namespace :admin do
     get "search", to: "search#index"
     resources :users, only: [ :show, :update, :destroy ]

@@ -18,8 +18,8 @@
     <meta property="og:url" content="<%= canonical_url %>">
     <meta property="og:image" content="<%= og_image_url %>">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="512">
-    <meta property="og:image:height" content="512">
+    <meta property="og:image:width" content="128">
+    <meta property="og:image:height" content="128">
     <meta property="og:image:alt" content="<%= MetadataHelper::SITE_NAME %>">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary">
@@ -37,8 +37,8 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
+    <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
