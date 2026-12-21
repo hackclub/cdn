@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-require "open-uri"
-require "resolv"
-require "ipaddr"
-
 class Upload < ApplicationRecord
   include PgSearch::Model
 
@@ -99,76 +95,30 @@ class Upload < ApplicationRecord
     blob.update!(filename: sanitized)
   end
 
-  # Validate that a URL is safe to fetch (not targeting internal networks)
   def self.slack_host?(host)
     host&.downcase&.then { _1 == "slack.com" || _1.end_with?(".slack.com") } || false
   end
 
-  def self.assert_public_url!(url)
-    uri = URI.parse(url)
-
-    unless %w[http https].include?(uri.scheme&.downcase)
-      raise ArgumentError, "URL scheme must be http or https."
-    end
-
-    host = uri.host
-    raise ArgumentError, "Invalid host" if host.nil? || host.empty?
-
-    begin
-      addrs = Resolv.getaddresses(host)
-    rescue Resolv::ResolvError
-      begin
-        IPAddr.new(host)
-        addrs = [ host ]
-      rescue IPAddr::InvalidAddressError
-        raise ArgumentError, "Couldn't resolve host."
-      end
-    end
-    raise ArgumentError, "Couldn't resolve host." if addrs.empty?
-
-    addrs.each do |addr_str|
-      ip = IPAddr.new(addr_str)
-      raise ArgumentError, "IP address not allowed" if ip.loopback? || ip.private? || ip.link_local?
-    end
-  end
+  # ssrf_filter pins each hop to a vetted public ip and strips Authorization on cross-origin redirects
+  FETCH_OPTIONS = { max_redirects: 5, http_options: { open_timeout: 30, read_timeout: 120 } }.freeze
+  HEAD_ERRORS = [ SsrfFilter::Error, IOError, SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError ].freeze
 
   # Create upload from URL (for API/rescue operations)
   # Checks quota via HEAD request before downloading when possible
   def self.create_from_url(url, user:, provenance:, original_url: nil, authorization: nil, filename: nil)
-    assert_public_url!(url)
-
-    initial_host = URI.parse(url).host
-
-    redirect_validator = proc do |_response_env, new_request_env|
-      new_url = new_request_env[:url].to_s
-      assert_public_url!(new_url)
-      unless URI.parse(new_url).host == initial_host
-        new_request_env[:request_headers].delete("Authorization")
-      end
-    end
-
-    conn = build_http_client(redirect_validator)
-
     headers = {}
-    if authorization.present? && slack_host?(initial_host)
-      headers["Authorization"] = authorization
-    end
+    headers["Authorization"] = authorization if authorization.present? && slack_host?(URI.parse(url).host)
+    options = FETCH_OPTIONS.merge(headers:)
 
-    # Pre-check file size via HEAD if possible
-    pre_check_quota_via_head(conn, url, headers, user)
+    pre_check_quota_via_head(url, options, user)
 
-    # Download the file
-    response = conn.get(url, nil, headers)
-    if response.status.between?(300, 399)
-      location = response.headers["location"]
-      raise "Failed to download: #{response.status} redirect to #{location}"
-    end
-    raise "Failed to download: #{response.status}" unless response.success?
+    response = SsrfFilter.get(url, options)
+    raise "Failed to download: #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
     filename ||= extract_filename_from_url(url)
     body = response.body
     content_type = Marcel::MimeType.for(StringIO.new(body), name: filename) ||
-                   response.headers["content-type"] ||
+                   response["content-type"] ||
                    "application/octet-stream"
     content_type = normalize_content_type(content_type)
 
@@ -199,21 +149,15 @@ class Upload < ApplicationRecord
   class << self
     private
 
-    def build_http_client(redirect_validator = nil)
-      Faraday.new(ssl: { verify: true, verify_mode: OpenSSL::SSL::VERIFY_PEER }) do |f|
-        f.response :follow_redirects, limit: 5, callback: redirect_validator
-        f.adapter Faraday.default_adapter
-      end.tap do |conn|
-        conn.options.open_timeout = 30
-        conn.options.timeout = 120
+    def pre_check_quota_via_head(url, options, user)
+      head_response = begin
+        SsrfFilter.head(url, options)
+      rescue *HEAD_ERRORS
+        return
       end
-    end
+      return unless head_response.is_a?(Net::HTTPSuccess)
 
-    def pre_check_quota_via_head(conn, url, headers, user)
-      head_response = conn.head(url, nil, headers)
-      return unless head_response.success?
-
-      content_length = head_response.headers["content-length"]&.to_i
+      content_length = head_response["content-length"]&.to_i
       return unless content_length && content_length > 0
 
       quota_service = QuotaService.new(user)
@@ -227,9 +171,6 @@ class Upload < ApplicationRecord
       return if quota_service.can_upload?(content_length)
 
       raise "File would exceed storage quota"
-    rescue Faraday::Error
-      # HEAD request failed — proceed with GET and check after
-      nil
     end
 
     def extract_filename_from_url(url)

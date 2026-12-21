@@ -24,4 +24,20 @@ class UploadTest < ActiveSupport::TestCase
   test "assets_url leaves plain ASCII keys unchanged" do
     assert_equal "https://cdn.hackclub-assets.com/abc/test-file_1.png", upload_with_key("abc/test-file_1.png").assets_url
   end
+
+  test "create_from_url refuses internal targets, including ipv4-mapped ipv6" do
+    user = users(:one)
+    %w[
+      http://127.0.0.1:3000/ http://0.0.0.0:3000/ http://172.18.0.3:3000/ http://169.254.169.254/hetzner/v1/metadata
+      http://[::ffff:127.0.0.1]:3000/ http://[::ffff:172.18.0.3]:3000/ http://[::1]/ http://127.0.0.1.sslip.io:3000/
+    ].each do |url|
+      assert_raises(SsrfFilter::Error, url) { Upload.create_from_url(url, user:, provenance: :api) }
+    end
+  end
+
+  test "create_from_url rejects non-http schemes" do
+    assert_raises(SsrfFilter::InvalidUriScheme) do
+      Upload.create_from_url("file:///etc/passwd", user: users(:one), provenance: :api)
+    end
+  end
 end
