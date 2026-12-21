@@ -1,11 +1,11 @@
 source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 8.1.3"
+gem "rails", "~> 8.1.4"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 # Use postgres as the database for Active Record
-gem "pg", "~> 1.3"
+gem "pg", "~> 1.7"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 
@@ -66,8 +66,6 @@ gem "omniauth"
 gem "omniauth-hack_club"
 gem "faraday"
 gem "ssrf_filter", "~> 1.6"
-# Phlex 2.4.1 calls JSON.fast_generate, which was removed in JSON 3.
-gem "json", "~> 2.21"
 gem "pundit"
 gem "primer_view_components"
 gem "pg_search"
@@ -85,5 +83,3 @@ gem "ruby-progressbar"
 gem "concurrent-ruby"
 gem "csv"
 gem "jwt", "~> 3.3"
-
-# gem "openssl", "~> 4.0"

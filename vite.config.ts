@@ -8,11 +8,6 @@ export default defineConfig({
 
     build: {
         minify: false,
-        rollupOptions: {
-            output: {
-                manualChunks: undefined
-            }
-        }
     },
 
     resolve: {
@@ -38,8 +33,10 @@ export default defineConfig({
             '@primer/view-components',
             '@github/catalyst'
         ],
-        esbuildOptions: {
-            keepNames: true
+        rolldownOptions: {
+            output: {
+                keepNames: true
+            }
         }
     },
 

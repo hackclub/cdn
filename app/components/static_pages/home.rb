@@ -33,11 +33,11 @@ class Components::StaticPages::Home < Components::StaticPages::Base
       end
 
       div(style: "display: flex; gap: 8px; flex-wrap: wrap;") do
-        a(href: helpers.docs_path("getting-started"), class: "btn") do
+        a(href: docs_path("getting-started"), class: "btn") do
           render Primer::Beta::Octicon.new(icon: :book, mr: 1)
           plain "Docs"
         end
-        a(href: helpers.uploads_path, class: "btn btn-primary") do
+        a(href: uploads_path, class: "btn btn-primary") do
           render Primer::Beta::Octicon.new(icon: :upload, mr: 1)
           plain "Upload"
         end
@@ -103,10 +103,10 @@ class Components::StaticPages::Home < Components::StaticPages::Base
         div do
           p(style: "font-size: 11px; color: var(--fgColor-muted, #656d76); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.3px;") { "Available storage" }
           span(style: "font-size: 28px; font-weight: 600; line-height: 1; color: #{color};") do
-            helpers.number_to_human_size(available)
+            number_to_human_size(available)
           end
           p(style: "font-size: 11px; color: var(--fgColor-muted); margin: 4px 0 0;") do
-            plain "of #{helpers.number_to_human_size(limit)}"
+            plain "of #{number_to_human_size(limit)}"
           end
         end
         span(style: "color: var(--fgColor-muted, #656d76);") do

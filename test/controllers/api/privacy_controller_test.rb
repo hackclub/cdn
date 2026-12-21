@@ -244,7 +244,7 @@ class API::PrivacyControllerTest < ActionDispatch::IntegrationTest
     end
     privacy_post(signed_token: token(@claims, "typ" => "other"))
     assert_response :unauthorized
-    privacy_post(signed_token: JWT.encode(@claims, "secret", "HS256", { typ: "JWT", kid: "test-key" }))
+    privacy_post(signed_token: JWT.encode(@claims, "secret" * 6, "HS256", { typ: "JWT", kid: "test-key" }))
     assert_response :unauthorized
     privacy_post(signed_token: "malformed")
     assert_response :unauthorized

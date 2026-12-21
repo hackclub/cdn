@@ -8,6 +8,8 @@ class Components::Base < Phlex::HTML
   include Phlex::Rails::Helpers::ButtonTo
   include Phlex::Rails::Helpers::TimeAgoInWords
   include Phlex::Rails::Helpers::Pluralize
+  include Phlex::Rails::Helpers::NumberToHumanSize
+  include Phlex::Rails::Helpers::FormAuthenticityToken
 
   if Rails.env.development?
     def before_template

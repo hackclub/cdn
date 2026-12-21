@@ -7,6 +7,14 @@ class StaticPagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "homepage renders for signed in users" do
+    sign_in users(:one)
+    get root_url
+
+    assert_response :success
+    assert_select "a[href=?]", "/uploads"
+  end
+
   test "homepage exposes the metadata signals agents use for entity resolution" do
     get root_url
 

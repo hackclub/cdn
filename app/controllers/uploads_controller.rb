@@ -17,7 +17,7 @@ class UploadsController < ApplicationController
     user_id = current_user.respond_to?(:id) ? current_user.id : "guest"
     rows = (params[:rows] || 2).to_i.clamp(1, 7)
 
-    cache_key = ["user_activity_ribbon_html", user_id, Date.current.to_s, rows]
+    cache_key = [ "user_activity_ribbon_html", user_id, Date.current.to_s, rows ]
     ribbon_html = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
       counts = if current_user.respond_to?(:uploads)
         current_user.uploads.where("created_at >= ?", 240.days.ago).group("DATE(created_at)").count.transform_keys do |k|
@@ -196,8 +196,8 @@ class UploadsController < ApplicationController
     return unless current_user.respond_to?(:id)
 
     user_id = current_user.id
-    Rails.cache.delete(["user_activity_ribbon_html", user_id, Date.current.to_s, 2])
-    Rails.cache.delete(["user_activity_ribbon_html", user_id, Date.current.to_s, 1])
+    Rails.cache.delete([ "user_activity_ribbon_html", user_id, Date.current.to_s, 2 ])
+    Rails.cache.delete([ "user_activity_ribbon_html", user_id, Date.current.to_s, 1 ])
   end
 
   def extract_uploaded_files

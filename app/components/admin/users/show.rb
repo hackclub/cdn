@@ -86,8 +86,8 @@ class Components::Admin::Users::Show < Components::Base
               end
             end
             div(style: "font-size: 12px; color: var(--fgColor-muted);") do
-              plain "Per-file limit: #{helpers.number_to_human_size(policy.max_file_size)} · "
-              plain "Total storage: #{helpers.number_to_human_size(policy.max_total_storage)}"
+              plain "Per-file limit: #{number_to_human_size(policy.max_file_size)} · "
+              plain "Total storage: #{number_to_human_size(policy.max_total_storage)}"
             end
           end
 
@@ -95,7 +95,7 @@ class Components::Admin::Users::Show < Components::Base
           div(style: "margin-bottom: 16px;") do
             div(style: "font-weight: 500; margin-bottom: 4px;") { "Storage Usage" }
             div(style: "font-size: 14px; margin-bottom: 4px;") do
-              plain "#{helpers.number_to_human_size(usage[:storage_used])} / #{helpers.number_to_human_size(usage[:storage_limit])} "
+              plain "#{number_to_human_size(usage[:storage_used])} / #{number_to_human_size(usage[:storage_limit])} "
               span(style: "color: var(--fgColor-muted);") { "(#{usage[:percentage_used]}%)" }
             end
             # Progress bar
@@ -105,9 +105,9 @@ class Components::Admin::Users::Show < Components::Base
           end
 
           # Admin controls
-          form(action: helpers.admin_user_path(@user), method: :post, style: "display: flex; gap: 8px; align-items: center;") do
+          form(action: admin_user_path(@user), method: :post, style: "display: flex; gap: 8px; align-items: center;") do
             input(type: "hidden", name: "_method", value: "patch")
-            input(type: "hidden", name: "authenticity_token", value: helpers.form_authenticity_token)
+            input(type: "hidden", name: "authenticity_token", value: form_authenticity_token)
 
             select(name: "user[quota_policy]", class: "form-select", style: "width: auto;") do
               option(value: "", selected: @user.quota_policy.nil?) { "Auto-detect (via HCA)" }
@@ -178,7 +178,7 @@ class Components::Admin::Users::Show < Components::Base
           render(Primer::Beta::Label.new(scheme: :danger)) { plain "REVOKED" }
         else
           render(Primer::Beta::Label.new(scheme: :success)) { plain "ACTIVE" }
-          button_to helpers.admin_api_key_path(api_key), method: :delete, class: "btn btn-sm btn-danger", data: { confirm: "Revoke this API key?" } do
+          button_to admin_api_key_path(api_key), method: :delete, class: "btn btn-sm btn-danger", data: { confirm: "Revoke this API key?" } do
             plain "Revoke"
           end
         end

@@ -197,7 +197,7 @@ class Components::Uploads::Index < Components::Base
 
   def render_activity_ribbon(rows: 2, size: "10px", gap: "3px")
     user_id = current_user.respond_to?(:id) ? current_user.id : "guest"
-    cache_key = ["user_activity_ribbon_html", user_id, Date.current.to_s, rows]
+    cache_key = [ "user_activity_ribbon_html", user_id, Date.current.to_s, rows ]
 
     ribbon_html = Rails.cache.fetch(cache_key, expires_in: 1.hour) do
       counts = if current_user.respond_to?(:uploads)
@@ -280,10 +280,10 @@ class Components::Uploads::Index < Components::Base
                     end
                     div(style: "flex: 1; min-width: 0;") do
                       div(style: "display: flex; align-items: center; gap: 8px; margin-bottom: 8px;") do
-                        div(class: "skeleton-pill", style: "width: #{[180, 240, 210, 195][(g * 3 + r) % 4]}px; max-width: 60%; height: 14px; border-radius: 4px;")
+                        div(class: "skeleton-pill", style: "width: #{[ 180, 240, 210, 195 ][(g * 3 + r) % 4]}px; max-width: 60%; height: 14px; border-radius: 4px;")
                         div(class: "skeleton-pill", style: "width: 54px; height: 18px; border-radius: 10px;")
                       end
-                      div(class: "skeleton-pill", style: "width: #{[120, 145, 110, 135][(g * 3 + r) % 4]}px; max-width: 40%; height: 11px; border-radius: 3px;")
+                      div(class: "skeleton-pill", style: "width: #{[ 120, 145, 110, 135 ][(g * 3 + r) % 4]}px; max-width: 40%; height: 11px; border-radius: 3px;")
                     end
                     div(style: "display: flex; gap: 8px; align-items: center;") do
                       div(class: "skeleton-pill", style: "width: 28px; height: 28px; border-radius: 6px;")

@@ -20,9 +20,9 @@ A Rails 8 application for hosting and managing CDN uploads, with OAuth authentic
 
 ## Prerequisites
 
-- Ruby 3.4.7 (see `.ruby-version`)
+- Ruby 4.0 (see `.ruby-version`)
 - PostgreSQL
-- Node.js + Yarn (for Vite frontend)
+- Bun (for the Vite frontend)
 - A Cloudflare R2 bucket (or S3-compatible storage)
 
 ## Setup
@@ -32,7 +32,7 @@ A Rails 8 application for hosting and managing CDN uploads, with OAuth authentic
    git clone https://github.com/hackclub/cdn.git
    cd cdn
    bundle install
-   yarn install
+   bun install
    ```
 
 2. **Configure environment variables:**
