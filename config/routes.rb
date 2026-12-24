@@ -62,7 +62,6 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   # Rescue endpoint to find uploads by original URL
-  get "/rescue/export", to: "rescue_exports#show", format: false
   get "/rescue", to: "external_uploads#rescue", as: :rescue_upload
 
   # Slack events webhook
