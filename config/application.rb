@@ -24,6 +24,7 @@ module CDN
 
     config.active_storage.service_urls_expire_in = 7.days
     config.active_storage.variant_processor = :disabled
+    config.active_storage.draw_routes = false
     config.exceptions_app = routes
 
     config.active_record.encryption.primary_key = ENV["ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"]
